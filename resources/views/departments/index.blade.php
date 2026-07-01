@@ -8,6 +8,20 @@
 
 @section('content')
 
+@if(session('success'))
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: '{{ session('success') }}',
+        timer: 1800,
+        showConfirmButton: false
+    });
+});
+</script>
+@endif
+
 <div class="card">
 
     <div class="card-header">
@@ -20,7 +34,7 @@
 
     <div class="card-body">
 
-        <table class="table table-bordered table-striped">
+        <table id="departmentTable" class="table table-bordered table-striped">
 
             <thead>
                 <tr>
@@ -45,28 +59,25 @@
 
                     <td>
 
-                        <a href="{{ route('departments.edit', $department->id) }}" class="btn btn-warning btn-sm">
+                        <a href="{{ route('departments.edit', $department->id) }}"
+                           class="btn btn-warning btn-sm">
                             Edit
                         </a>
 
-                      <form action="{{ route('departments.destroy', $department->id) }}"
-      method="POST"
-      style="display:inline;">
+                        <form action="{{ route('departments.destroy', $department->id) }}"
+                              method="POST"
+                              class="d-inline form-delete">
 
-    @csrf
-    @method('DELETE')
+                            @csrf
+                            @method('DELETE')
 
-    <button
-        type="submit"
-        class="btn btn-danger btn-sm"
-        onclick="return confirm('Yakin ingin menghapus department ini?')">
+                            <button
+                                type="submit"
+                                class="btn btn-danger btn-sm btn-delete">
+                                Hapus
+                            </button>
 
-        Hapus
-
-    </button>
-
-</form>
-                        </a>
+                        </form>
 
                     </td>
 
@@ -91,5 +102,58 @@
     </div>
 
 </div>
+
+@stop
+
+@section('js')
+
+<script>
+// SweetAlert Hapus
+document.querySelectorAll('.form-delete').forEach(form => {
+
+    form.addEventListener('submit', function(e){
+
+        e.preventDefault();
+
+        Swal.fire({
+            title: 'Yakin?',
+            text: 'Data yang dihapus tidak dapat dikembalikan.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Ya, Hapus!',
+            cancelButtonText: 'Batal'
+        }).then((result)=>{
+
+            if(result.isConfirmed){
+                form.submit();
+            }
+
+        });
+
+    });
+
+});
+
+// DataTables
+$(document).ready(function () {
+    $('#departmentTable').DataTable({
+        responsive: true,
+        autoWidth: false,
+        language: {
+            search: "Cari:",
+            lengthMenu: "Tampilkan _MENU_ data",
+            info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+            infoEmpty: "Tidak ada data",
+            zeroRecords: "Data tidak ditemukan",
+            emptyTable: "Belum ada data Department",
+            paginate: {
+                previous: "Sebelumnya",
+                next: "Selanjutnya"
+            }
+        }
+    });
+});
+</script>
 
 @stop
